@@ -1,5 +1,23 @@
 import Drink from "../models/drinks.js";
 
+// ================= GET DRINKS BY CATEGORY (Admin)
+export const getDrinksByCategory = async (req, res) => {
+  try {
+    const agg = await Drink.aggregate([
+      { $group: { _id: "$category", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]);
+    const data = agg.map((item) => ({
+      name: item._id || "Uncategorized",
+      count: item.count,
+    }));
+    res.json({ success: true, categories: data });
+  } catch (error) {
+    console.error("Error fetching drinks by category:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
 // ================= GET ALL DRINKS (Public)
 export const getAllDrinks = async (req, res) => {
   try {
@@ -10,7 +28,7 @@ export const getAllDrinks = async (req, res) => {
       drinks,
     });
   } catch (error) {
-    console.error("❌ Error fetching drinks:", error);
+    console.error("Error fetching drinks:", error);
     res.status(500).json({
       success: false,
       message: "Server error while fetching drinks",
@@ -28,7 +46,7 @@ export const getDrinkById = async (req, res) => {
     }
     res.status(200).json({ success: true, drink });
   } catch (error) {
-    console.error("❌ Error fetching drink:", error);
+    console.error("Error fetching drink:", error);
     res.status(500).json({
       success: false,
       message: "Server error while fetching drink",
@@ -60,7 +78,7 @@ export const addDrink = async (req, res) => {
       try {
         parsedPacks = typeof packs === "string" ? JSON.parse(packs) : packs;
       } catch (parseErr) {
-        console.error("⚠️ Error parsing packs JSON:", parseErr);
+        console.error("Error parsing packs JSON:", parseErr);
         return res.status(400).json({
           success: false,
           message: "Invalid packs format",
@@ -115,11 +133,11 @@ export const addDrink = async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: "✅ Drink added successfully",
+      message: "Drink added successfully",
       drink: savedDrink,
     });
   } catch (error) {
-    console.error("❌ Error adding drink:", error);
+    console.error("Error adding drink:", error);
     res.status(500).json({
       success: false,
       message: "Server error while adding drink",
@@ -148,7 +166,7 @@ export const updateDrink = async (req, res) => {
       try {
         updates.packs = JSON.parse(updates.packs);
       } catch (parseErr) {
-        console.error("⚠️ Error parsing packs JSON:", parseErr);
+        console.error("Error parsing packs JSON:", parseErr);
       }
     }
 
@@ -176,11 +194,11 @@ export const updateDrink = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: "✅ Drink updated successfully",
+      message: "Drink updated successfully",
       drink: updatedDrink,
     });
   } catch (error) {
-    console.error("❌ Error updating drink:", error);
+    console.error("Error updating drink:", error);
     res.status(500).json({
       success: false,
       message: "Server error while updating drink",
@@ -201,10 +219,10 @@ export const deleteDrink = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: "✅ Drink deleted successfully",
+      message: "Drink deleted successfully",
     });
   } catch (error) {
-    console.error("❌ Error deleting drink:", error);
+    console.error("Error deleting drink:", error);
     res.status(500).json({
       success: false,
       message: "Server error while deleting drink",
